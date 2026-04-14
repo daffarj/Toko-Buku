@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router";
-import { ShoppingCart, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { ShoppingCart, ChevronDown } from "lucide-react";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { StarRating } from "../components/StarRating";
@@ -80,11 +80,7 @@ function ProductCard({ book }: { book: Book }) {
 export default function ProductList() {
   const [activeCategory, setActiveCategory] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
-  const [priceMax, setPriceMax] = useState(500000);
-  const [minRating, setMinRating] = useState(0);
-  const [showFilters, setShowFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(8);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   const filtered = useMemo(() => {
     return books.filter((book) => {
@@ -94,32 +90,12 @@ export default function ProductList() {
         !searchQuery ||
         book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         book.author.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchPrice = book.price <= priceMax;
-      const matchRating = book.rating >= minRating;
-      const matchChecked =
-        selectedCategories.length === 0 ||
-        selectedCategories.includes(book.category);
-      return matchCategory && matchSearch && matchPrice && matchRating && matchChecked;
+      return matchCategory && matchSearch;
     });
-  }, [activeCategory, searchQuery, priceMax, minRating, selectedCategories]);
+  }, [activeCategory, searchQuery]);
 
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
-
-  const toggleCategory = (cat: string) => {
-    setSelectedCategories((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
-    );
-  };
-
-  const resetFilters = () => {
-    setActiveCategory("Semua");
-    setSearchQuery("");
-    setPriceMax(500000);
-    setMinRating(0);
-    setSelectedCategories([]);
-    setVisibleCount(8);
-  };
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] flex flex-col">
@@ -141,92 +117,9 @@ export default function ProductList() {
                 {cat}
               </button>
             ))}
-            <button
-              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm bg-white border border-gray-200 text-[#1F2937] hover:border-[#1E3A5F] lg:hidden"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <SlidersHorizontal size={14} />
-              Filter
-            </button>
           </div>
 
           <div className="flex gap-6">
-            {/* Sidebar */}
-            <aside
-              className={`w-60 flex-shrink-0 space-y-5 ${
-                showFilters ? "block" : "hidden lg:block"
-              } lg:block`}
-            >
-              <div className="bg-white rounded-xl p-4 shadow-sm">
-                <h3 className="font-semibold text-[#1F2937] mb-3 flex items-center justify-between">
-                  Filter
-                  <button
-                    onClick={resetFilters}
-                    className="text-xs text-[#F59E0B] hover:underline font-normal"
-                  >
-                    Reset
-                  </button>
-                </h3>
-
-                {/* Category filter */}
-                <div className="mb-4">
-                  <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wide mb-2">Kategori</p>
-                  <div className="space-y-2">
-                    {["Fiksi", "Non-Fiksi", "Edukasi", "Komik", "Biografi"].map((cat) => (
-                      <label key={cat} className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={selectedCategories.includes(cat)}
-                          onChange={() => toggleCategory(cat)}
-                          className="w-4 h-4 accent-[#1E3A5F]"
-                        />
-                        <span className="text-sm text-[#1F2937]">{cat}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Price range */}
-                <div className="mb-4">
-                  <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wide mb-2">Harga Maksimal</p>
-                  <input
-                    type="range"
-                    min={0}
-                    max={500000}
-                    step={10000}
-                    value={priceMax}
-                    onChange={(e) => setPriceMax(Number(e.target.value))}
-                    className="w-full accent-[#F59E0B]"
-                  />
-                  <div className="flex justify-between text-xs text-[#6B7280] mt-1">
-                    <span>Rp 0</span>
-                    <span className="font-medium text-[#1E3A5F]">{formatRupiah(priceMax)}</span>
-                  </div>
-                </div>
-
-                {/* Rating filter */}
-                <div>
-                  <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wide mb-2">Rating Minimum</p>
-                  <div className="space-y-1.5">
-                    {[4, 3, 2, 0].map((r) => (
-                      <label key={r} className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="rating"
-                          checked={minRating === r}
-                          onChange={() => setMinRating(r)}
-                          className="accent-[#1E3A5F]"
-                        />
-                        <span className="text-sm text-[#1F2937]">
-                          {r === 0 ? "Semua" : `${r}★ ke atas`}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </aside>
-
             {/* Product Grid */}
             <div className="flex-1 min-w-0">
               {filtered.length === 0 ? (
@@ -240,7 +133,7 @@ export default function ProductList() {
                     Coba kata kunci lain atau hapus filter yang aktif
                   </p>
                   <button
-                    onClick={resetFilters}
+                    onClick={() => { setActiveCategory("Semua"); setSearchQuery(""); setVisibleCount(8); }}
                     className="px-5 py-2.5 bg-[#1E3A5F] text-white rounded-lg text-sm font-semibold hover:bg-[#16304f] transition-colors"
                   >
                     Lihat Semua Produk
